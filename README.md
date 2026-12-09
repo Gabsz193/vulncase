@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VulnCase — Gestão de Achados, Riscos e Correções
 
-## Getting Started
+Protótipo funcional desenvolvido para o **Projeto Integrador: Desenvolvimento de Ferramentas de Segurança Aplicada** (`ICC330` — IComp / UFAM), seguindo a **Trilha 3 — VulnCase**.
 
-First, run the development server:
+## Stack
+
+- **Framework:** Next.js 16 (App Router + TypeScript)
+- **Banco de Dados & ORM:** PostgreSQL 16 + **Prisma v7** (`prisma.config.ts` + `@prisma/adapter-pg`)
+- **UI:** **shadcn/ui** com **Radix UI** (`Button`, `Card`, `Badge`, `Table`, `Tabs`, `Dialog`, `Sheet`, `Select`, `Input`, `Textarea`, `Progress`, `Alert`, `Separator`, `Sonner`) + Lucide Icons
+- **Ambiente Local:** Docker Compose (`db` + `app` com `prisma db push` e seed automático)
+
+## Funcionalidades
+
+- **Projetos e Ativos:** cadastro completo de aplicações web, APIs, apps móveis e ativos de rede/infra.
+- **Gestão de Achados:** tabela filtrável + quadro **Kanban** por status, severidade, responsável, evidências (texto/PoC e print) e painel lateral (`Sheet`) com troca rápida de status.
+- **Classificação OWASP Top 10, CWE e CVE:** catálogos padronizados e vinculação às 3 disciplinas do módulo (Segurança de Redes, Aplicações Web e Móveis, Código Seguro).
+- **Deduplicação Automática:** detecção em tempo real de achados semelhantes por projeto, título, CWE/OWASP e endpoint.
+- **Dashboard & Relatórios:** KPIs, nota de postura (`A`–`F`), resumo executivo automático, exportação em **Markdown (`.md`)**, **PDF (impressão)** e backup/restauração em **JSON**.
+
+## Rodar localmente com Docker Compose
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse **http://localhost:3000** — o container sobe o PostgreSQL 16, aplica o schema do Prisma v7 (`prisma db push`), popula o seed inicial e inicia o Next.js automaticamente.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Rodar em desenvolvimento (fora do Docker)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+cp .env.example .env
+docker compose up -d db
+npm install
+npm run db:push
+npm run db:seed
+npm run dev
+```

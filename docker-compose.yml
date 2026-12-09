@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: vulncase-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vulncase
+      POSTGRES_PASSWORD: vulncase
+      POSTGRES_DB: vulncase
+    ports:
+      - "5432:5432"
+    volumes:
+      - vulncase_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vulncase -d vulncase"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vulncase-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://vulncase:vulncase@db:5432/vulncase?schema=public
+    ports:
+      - "3000:3000"
+
+volumes:
+  vulncase_pgdata:

@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  name        String
+  type        String
+  target      String
+  environment String    @default("Homologação")
+  criticality String    @default("Alta")
+  owner       String    @default("")
+  description String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  findings    Finding[]
+}
+
+model Finding {
+  id            String   @id
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title         String
+  severity      String
+  status        String   @default("Aberto")
+  assignee      String   @default("")
+  discipline    String   @default("Segurança de Aplicações Web e Móveis")
+  owasp         String   @default("")
+  cwe           String   @default("")
+  cve           String   @default("")
+  endpoint      String   @default("")
+  description   String
+  impact        String   @default("")
+  evidence      String   @default("")
+  evidenceImage String   @default("")
+  remediation   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([severity])
+  @@index([status])
+}
