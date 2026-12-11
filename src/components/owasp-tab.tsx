@@ -91,7 +91,7 @@ export function OwaspTab({
                   </ul>
                 </div>
               </CardContent>
-              <CardFooter className="justify-between border-t pt-3">
+              <CardFooter className="justify-between border-t py-2">
                 <Button
                   variant="ghost"
                   size="sm"

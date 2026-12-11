@@ -257,25 +257,25 @@ export function VulnCaseApp({
       {/* Header */}
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur print:hidden">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md border bg-primary text-primary-foreground">
-              <Shield className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center">
+              <Shield className="size-8" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-base font-semibold tracking-tight">
                   VulnCase
                 </span>
-                <Badge variant="outline" className="hidden text-[11px] sm:inline-flex">
-                  ICC330 · UFAM
-                </Badge>
-                <Badge
-                  variant="secondary"
-                  className="hidden gap-1 text-[11px] md:inline-flex"
-                >
-                  <Database className="h-3 w-3" />
-                  {storageMode === "postgres" ? "PostgreSQL · Prisma v7" : "Demo · Prisma v7"}
-                </Badge>
+                {storageMode !== "postgres" && (
+                  <Badge
+                    variant="secondary"
+                    className="hidden gap-1 text-[11px] md:inline-flex"
+                  >
+                    <Database className="h-3 w-3" />
+                    Demo
+                    
+                  </Badge>
+                ) || undefined}
               </div>
               <p className="hidden text-xs text-muted-foreground sm:block">
                 Gestão de achados, riscos e correções de segurança

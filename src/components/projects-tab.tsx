@@ -106,7 +106,7 @@ export function ProjectsTab({
                     )}
                   </div>
                 </CardContent>
-                <CardFooter className="justify-between border-t pt-4">
+                <CardFooter className="justify-between border-t py-2">
                   <Button
                     variant="ghost"
                     size="sm"
