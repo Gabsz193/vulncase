@@ -29,8 +29,16 @@ Protótipo funcional desenvolvido para o **Projeto Integrador: Desenvolvimento d
 
 ## Rodar localmente com Docker Compose
 
+### Desenvolvimento (hot reload com código montado)
+
 ```bash
-docker compose up --build
+docker compose -f compose.yml -f compose.dev.yml up --build
+```
+
+### Produção
+
+```bash
+docker compose -f compose.yml -f compose.prod.yml up --build
 ```
 
 Acesse **http://localhost:3000** — o container sobe o PostgreSQL 16, aplica o schema do Prisma v7 (`prisma db push`), popula o seed inicial e inicia o Next.js automaticamente.

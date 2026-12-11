@@ -11,6 +11,8 @@ services:
       - "5432:5432"
     volumes:
       - vulncase_pgdata:/var/lib/postgresql/data
+    networks:
+      - vulncase_network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U vulncase -d vulncase"]
       interval: 5s
@@ -28,8 +30,14 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://vulncase:vulncase@db:5432/vulncase?schema=public
+    networks:
+      - vulncase_network
     ports:
       - "3000:3000"
 
 volumes:
   vulncase_pgdata:
+
+networks:
+  vulncase_network:
+    driver: bridge

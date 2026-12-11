@@ -1,0 +1,6 @@
+services:
+  app:
+    build:
+      target: runner
+    environment:
+      NODE_ENV: production

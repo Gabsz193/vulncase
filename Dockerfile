@@ -7,6 +7,16 @@ COPY prisma ./prisma
 COPY prisma.config.ts ./
 RUN npm ci
 
+FROM base AS develop
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+EXPOSE 3000
+CMD ["sh", "-c", "npx prisma generate && npx prisma db push --accept-data-loss && npx tsx prisma/seed.ts && npm run dev -- --hostname 0.0.0.0"]
+
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
