@@ -22,7 +22,7 @@ export interface SecurityMetrics {
 
 export function computeMetrics(
   projects: ProjectRecord[],
-  findings: FindingRecord[]
+  findings: FindingRecord[],
 ): SecurityMetrics {
   const total = findings.length;
   const bySeverity: Record<string, number> = {};
@@ -53,12 +53,13 @@ export function computeMetrics(
     }
   }
 
-  const remediationRate = total === 0 ? 100 : Math.round((resolvedCount / total) * 100);
+  const remediationRate =
+    total === 0 ? 100 : Math.round((resolvedCount / total) * 100);
   const openCriticalHigh = findings.filter(
     (f) =>
       (f.severity === "Crítica" || f.severity === "Alta") &&
       f.status !== "Corrigido" &&
-      f.status !== "Risco Aceito"
+      f.status !== "Risco Aceito",
   );
 
   let postureGrade: SecurityMetrics["postureGrade"] = "A";
@@ -92,15 +93,19 @@ export function computeMetrics(
 
 export function generateExecutiveSummary(
   projects: ProjectRecord[],
-  findings: FindingRecord[]
-): string {
+  findings: FindingRecord[],
+): string[] {
   const m = computeMetrics(projects, findings);
   if (m.total === 0) {
     return "Nenhum achado registrado até o momento. Cadastre um projeto e registre vulnerabilidades para gerar o diagnóstico automático.";
   }
 
-  const critOpen = m.openCriticalHigh.filter((f) => f.severity === "Crítica").length;
-  const highOpen = m.openCriticalHigh.filter((f) => f.severity === "Alta").length;
+  const critOpen = m.openCriticalHigh.filter(
+    (f) => f.severity === "Crítica",
+  ).length;
+  const highOpen = m.openCriticalHigh.filter(
+    (f) => f.severity === "Alta",
+  ).length;
 
   const topOwasp = Object.entries(m.byOwasp)
     .sort((a, b) => b[1] - a[1])
@@ -114,11 +119,11 @@ export function generateExecutiveSummary(
 
   if (critOpen > 0 || highOpen > 0) {
     lines.push(
-      `Atenção prioritária: há ${critOpen} achado(s) Crítico(s) e ${highOpen} Alto(s) ainda abertos, classificando a postura atual como "${m.postureLabel}" (Conceito ${m.postureGrade}).`
+      `Atenção prioritária: há ${critOpen} achado(s) Crítico(s) e ${highOpen} Alto(s) ainda abertos, classificando a postura atual como "${m.postureLabel}" (Conceito ${m.postureGrade}).`,
     );
   } else {
     lines.push(
-      `Nenhum achado Crítico ou Alto encontra-se pendente no momento, resultando em postura "${m.postureLabel}" (Conceito ${m.postureGrade}).`
+      `Nenhum achado Crítico ou Alto encontra-se pendente no momento, resultando em postura "${m.postureLabel}" (Conceito ${m.postureGrade}).`,
     );
   }
 
@@ -126,18 +131,22 @@ export function generateExecutiveSummary(
     lines.push(`As categorias OWASP mais recorrentes são: ${topOwasp}.`);
   }
 
-  return lines.join(" ");
+  return lines;
 }
 
 export function generateMarkdownReport(
   projects: ProjectRecord[],
   findings: FindingRecord[],
-  filterProjectId = "ALL"
+  filterProjectId = "ALL",
 ): string {
   const filteredProjects =
-    filterProjectId === "ALL" ? projects : projects.filter((p) => p.id === filterProjectId);
+    filterProjectId === "ALL"
+      ? projects
+      : projects.filter((p) => p.id === filterProjectId);
   const filteredFindings =
-    filterProjectId === "ALL" ? findings : findings.filter((f) => f.projectId === filterProjectId);
+    filterProjectId === "ALL"
+      ? findings
+      : findings.filter((f) => f.projectId === filterProjectId);
 
   const m = computeMetrics(filteredProjects, filteredFindings);
   const summary = generateExecutiveSummary(filteredProjects, filteredFindings);
@@ -184,7 +193,7 @@ export function generateMarkdownReport(
     Informativa: 4,
   };
   const sorted = [...filteredFindings].sort(
-    (a, b) => (sevOrder[a.severity] ?? 9) - (sevOrder[b.severity] ?? 9)
+    (a, b) => (sevOrder[a.severity] ?? 9) - (sevOrder[b.severity] ?? 9),
   );
 
   for (const f of sorted) {
@@ -197,7 +206,8 @@ export function generateMarkdownReport(
     if (f.endpoint) md += `- **Alvo/Endpoint:** \`${f.endpoint}\`\n`;
     md += `\n**Descrição:**\n${f.description}\n\n`;
     if (f.impact) md += `**Impacto:**\n${f.impact}\n\n`;
-    if (f.evidence) md += `**Evidência / PoC:**\n\`\`\`\n${f.evidence}\n\`\`\`\n\n`;
+    if (f.evidence)
+      md += `**Evidência / PoC:**\n\`\`\`\n${f.evidence}\n\`\`\`\n\n`;
     md += `**Recomendação de Correção:**\n${f.remediation}\n\n---\n\n`;
   }
 

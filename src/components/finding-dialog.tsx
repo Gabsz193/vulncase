@@ -315,7 +315,7 @@ export function FindingDialog({
             <div className="grid gap-2">
               <Label>CWE</Label>
               <Select value={cwe} onValueChange={setCwe}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full">  
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

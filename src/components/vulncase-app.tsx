@@ -3,12 +3,16 @@
 import { useMemo, useState } from "react";
 import {
   AlertCircle,
+  AlertTriangle,
+  Book,
   BookOpen,
+  CheckCircle,
   CheckCircle2,
   Database,
   Download,
   FileText,
   FolderKanban,
+  Hash,
   LayoutDashboard,
   List,
   Lock,
@@ -16,12 +20,17 @@ import {
   Plus,
   Printer,
   RotateCcw,
+  Screwdriver,
   Search,
+  SearchAlert,
+  Settings,
   Shield,
   ShieldAlert,
   ShieldCheck,
+  Tag,
   Trash2,
   Upload,
+  User,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -557,7 +566,11 @@ export function VulnCaseApp({
                 <span>Resumo automático · {metrics.postureLabel}</span>
                 <Badge variant="outline">Conceito {metrics.postureGrade}</Badge>
               </AlertTitle>
-              <AlertDescription className="mt-1">{executiveSummary}</AlertDescription>
+              <AlertDescription className="mt-1">
+                <ul className="list-disc pl-2 space-y-1">
+                  {executiveSummary.map((line, i) => <li key={i}>{line}</li>)}
+                </ul>
+              </AlertDescription>
             </Alert>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -683,7 +696,7 @@ export function VulnCaseApp({
                         key={f.id}
                         type="button"
                         onClick={() => setSelectedFinding(f)}
-                        className="flex w-full items-center justify-between gap-4 p-3 text-left transition-colors hover:bg-muted/50"
+                        className="flex w-full items-center justify-between gap-4 p-3 text-left transition-colors hover:bg-muted/50 cursor-pointer"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
@@ -907,19 +920,43 @@ export function VulnCaseApp({
             </div>
 
             {findingsMode === "table" ? (
-              <Card>
+              <Card className="p-0">
                 <CardContent className="p-0">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-[100px]">ID</TableHead>
-                        <TableHead>Achado</TableHead>
-                        <TableHead>Projeto</TableHead>
-                        <TableHead>Severidade</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Responsável</TableHead>
-                        <TableHead>OWASP / CWE</TableHead>
-                        <TableHead className="text-right">Ações</TableHead>
+                        <TableHead className="w-[100px]">
+                          <Hash className="inline size-3.5 mr-1" />
+                          ID
+                        </TableHead>
+                        <TableHead>
+                          <SearchAlert className="inline size-3.5 mr-2" />
+                          Achado
+                        </TableHead>
+                        <TableHead>
+                          <Book className="inline size-3.5 mr-2" />
+                          Projeto
+                        </TableHead>
+                        <TableHead>
+                          <AlertTriangle className="inline size-3.5 mr-2" />
+                          Severidade
+                        </TableHead>
+                        <TableHead>
+                          <CheckCircle className="inline size-3.5 mr-2" />
+                          Status
+                        </TableHead>
+                        <TableHead>
+                          <User className="inline size-3.5 mr-2" />
+                          Responsável
+                        </TableHead>
+                        <TableHead>
+                          <Tag className="inline size-3.5 mr-2" />
+                          OWASP / CWE
+                        </TableHead>
+                        <TableHead className="text-right pr-4.5">
+                          <Settings className="inline size-3.5 mr-2" />
+                          Ações
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1028,12 +1065,11 @@ export function VulnCaseApp({
                         dragOverStatus === st && "border-primary bg-muted/40 ring-2 ring-primary/20",
                       )}
                     >
-                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                      <CardHeader className="flex flex-row items-center justify-between space-y-0">
                         <CardTitle className="text-sm font-medium">{st}</CardTitle>
                         <Badge variant="secondary">{col.length}</Badge>
                       </CardHeader>
-                      <Separator />
-                      <CardContent className="flex flex-1 flex-col gap-2 pt-3">
+                      <CardContent className="flex flex-1 flex-col gap-2 p-2">
                         {col.length === 0 ? (
                           <p className="py-6 text-center text-xs text-muted-foreground">
                             Vazio
