@@ -39,6 +39,7 @@ interface FindingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editing: FindingRecord | null;
+  presetOwasp?: { owasp: string; cwe: string } | null;
   projects: ProjectRecord[];
   existingFindings: FindingRecord[];
   onInspectExisting: (finding: FindingRecord) => void;
@@ -52,6 +53,7 @@ export function FindingDialog({
   open,
   onOpenChange,
   editing,
+  presetOwasp = null,
   projects,
   existingFindings,
   onInspectExisting,
@@ -83,8 +85,8 @@ export function FindingDialog({
       setStatus(editing?.status ?? "Aberto");
       setAssignee(editing?.assignee ?? "");
       setEndpoint(editing?.endpoint ?? "");
-      setOwasp(editing?.owasp ?? OWASP_TOP_10[0]);
-      setCwe(editing?.cwe ?? COMMON_CWES[0]);
+      setOwasp(editing?.owasp ?? presetOwasp?.owasp ?? OWASP_TOP_10[0]);
+      setCwe(editing?.cwe ?? presetOwasp?.cwe ?? COMMON_CWES[0]);
       setCve(editing?.cve ?? "");
       setDescription(editing?.description ?? "");
       setImpact(editing?.impact ?? "");
@@ -92,7 +94,7 @@ export function FindingDialog({
       setEvidenceImage(editing?.evidenceImage ?? "");
       setRemediation(editing?.remediation ?? "");
     }
-  }, [open, editing, projects]);
+  }, [open, editing, presetOwasp, projects]);
 
   const duplicates = useMemo(
     () =>
