@@ -2,6 +2,16 @@
 
 Protótipo funcional desenvolvido para o **Projeto Integrador: Desenvolvimento de Ferramentas de Segurança Aplicada** (`ICC330` — IComp / UFAM), seguindo a **Trilha 3 — VulnCase**.
 
+## Equipe
+
+| Integrante | Matrícula |
+|---|---|
+| Abel Severo Rocha | `22401917` |
+| Luiz Gabriel Antunes Sena | `22401905` |
+| Paulo Victor Fernandes de Melo | `22400653` |
+| Pedro Barreto de Souza | `22353233` |
+| Ronald Vieira Cardoso da Silva | `22352934` |
+
 ## Stack
 
 - **Framework:** Next.js 16 (App Router + TypeScript)
