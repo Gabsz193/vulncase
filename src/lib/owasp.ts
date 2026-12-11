@@ -170,6 +170,6 @@ export const VULNCASE_SELF_HARDENING = [
   {
     control: "Validação de Entrada em APIs (A08)",
     detail:
-      "Validação server-side de campos obrigatórios e normalização de strings nas rotas /api/projects e /api/findings.",
+      "Validação server-side estrita com esquemas Zod v4 (tipos, enums, normalização e integridade referencial) nas rotas /api/projects, /api/findings e /api/state.",
   },
 ];

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody } from "@/lib/api-validation";
+import { backupImportSchema } from "@/lib/schemas";
 import { getAllState, importBackup } from "@/lib/store";
 
 export async function GET() {
@@ -12,12 +14,11 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const parsed = await parseJsonBody(req, backupImportSchema);
+  if (!parsed.success) return parsed.response;
+
   try {
-    const body = await req.json();
-    if (!Array.isArray(body?.projects) || !Array.isArray(body?.findings)) {
-      return NextResponse.json({ error: "Formato de backup inválido" }, { status: 400 });
-    }
-    const data = await importBackup(body);
+    const data = await importBackup(parsed.data);
     return NextResponse.json(data);
   } catch (err) {
     console.error("POST /api/state error:", err);

@@ -5,8 +5,20 @@ import {
   type ProjectRecord,
 } from "./catalog";
 import { getPrisma } from "./prisma";
+import type {
+  FindingCreateInput,
+  FindingUpdateInput,
+  ProjectCreateInput,
+  ProjectUpdateInput,
+} from "./schemas";
 
 interface MemoryStore {
+  projects: ProjectRecord[];
+  findings: FindingRecord[];
+}
+
+export interface AppStateSnapshot {
+  mode: "postgres" | "memory";
   projects: ProjectRecord[];
   findings: FindingRecord[];
 }
@@ -25,6 +37,12 @@ function getMemoryStore(): MemoryStore {
   return globalForMemory.vulncaseMemory;
 }
 
+function stripUndefined<T extends Record<string, unknown>>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, v]) => v !== undefined),
+  ) as Partial<T>;
+}
+
 function serializeProject(p: {
   id: string;
   name: string;
@@ -38,14 +56,7 @@ function serializeProject(p: {
   updatedAt: Date;
 }): ProjectRecord {
   return {
-    id: p.id,
-    name: p.name,
-    type: p.type,
-    target: p.target,
-    environment: p.environment,
-    criticality: p.criticality,
-    owner: p.owner,
-    description: p.description,
+    ...p,
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
   };
@@ -72,22 +83,7 @@ function serializeFinding(f: {
   updatedAt: Date;
 }): FindingRecord {
   return {
-    id: f.id,
-    projectId: f.projectId,
-    title: f.title,
-    severity: f.severity,
-    status: f.status,
-    assignee: f.assignee,
-    discipline: f.discipline,
-    owasp: f.owasp,
-    cwe: f.cwe,
-    cve: f.cve,
-    endpoint: f.endpoint,
-    description: f.description,
-    impact: f.impact,
-    evidence: f.evidence,
-    evidenceImage: f.evidenceImage,
-    remediation: f.remediation,
+    ...f,
     createdAt: f.createdAt.toISOString(),
     updatedAt: f.updatedAt.toISOString(),
   };
@@ -102,11 +98,7 @@ function computeNextFindingId(existingIds: string[]): string {
   return `VULN-${String(maxNum + 1).padStart(3, "0")}`;
 }
 
-export async function getAllState(): Promise<{
-  mode: "postgres" | "memory";
-  projects: ProjectRecord[];
-  findings: FindingRecord[];
-}> {
+export async function getAllState(): Promise<AppStateSnapshot> {
   const prisma = getPrisma();
   if (prisma) {
     const [projects, findings] = await Promise.all([
@@ -128,21 +120,11 @@ export async function getAllState(): Promise<{
 }
 
 export async function createProject(
-  input: Omit<ProjectRecord, "id" | "createdAt" | "updatedAt">
+  input: ProjectCreateInput,
 ): Promise<ProjectRecord> {
   const prisma = getPrisma();
   if (prisma) {
-    const created = await prisma.project.create({
-      data: {
-        name: input.name,
-        type: input.type,
-        target: input.target,
-        environment: input.environment || "Homologação",
-        criticality: input.criticality || "Alta",
-        owner: input.owner || "",
-        description: input.description || "",
-      },
-    });
+    const created = await prisma.project.create({ data: input });
     return serializeProject(created);
   }
   const now = new Date().toISOString();
@@ -158,22 +140,17 @@ export async function createProject(
 
 export async function updateProject(
   id: string,
-  input: Partial<Omit<ProjectRecord, "id" | "createdAt" | "updatedAt">>
+  input: ProjectUpdateInput,
 ): Promise<ProjectRecord | null> {
+  const data = stripUndefined(input);
   const prisma = getPrisma();
   if (prisma) {
-    const updated = await prisma.project.update({
+    const exists = await prisma.project.findUnique({
       where: { id },
-      data: {
-        ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.type !== undefined ? { type: input.type } : {}),
-        ...(input.target !== undefined ? { target: input.target } : {}),
-        ...(input.environment !== undefined ? { environment: input.environment } : {}),
-        ...(input.criticality !== undefined ? { criticality: input.criticality } : {}),
-        ...(input.owner !== undefined ? { owner: input.owner } : {}),
-        ...(input.description !== undefined ? { description: input.description } : {}),
-      },
+      select: { id: true },
     });
+    if (!exists) return null;
+    const updated = await prisma.project.update({ where: { id }, data });
     return serializeProject(updated);
   }
   const mem = getMemoryStore();
@@ -181,49 +158,36 @@ export async function updateProject(
   if (idx === -1) return null;
   mem.projects[idx] = {
     ...mem.projects[idx],
-    ...input,
+    ...data,
     updatedAt: new Date().toISOString(),
   };
   return mem.projects[idx];
 }
 
-export async function deleteProject(id: string): Promise<void> {
+export async function deleteProject(id: string): Promise<boolean> {
   const prisma = getPrisma();
   if (prisma) {
-    await prisma.project.delete({ where: { id } });
-    return;
+    const { count } = await prisma.project.deleteMany({ where: { id } });
+    return count > 0;
   }
   const mem = getMemoryStore();
+  const prevLen = mem.projects.length;
   mem.projects = mem.projects.filter((p) => p.id !== id);
   mem.findings = mem.findings.filter((f) => f.projectId !== id);
+  return mem.projects.length < prevLen;
 }
 
 export async function createFinding(
-  input: Omit<FindingRecord, "id" | "createdAt" | "updatedAt">
+  input: FindingCreateInput,
 ): Promise<FindingRecord> {
   const prisma = getPrisma();
   if (prisma) {
-    const allIds = (await prisma.finding.findMany({ select: { id: true } })).map((r) => r.id);
+    const allIds = (await prisma.finding.findMany({ select: { id: true } })).map(
+      (r) => r.id,
+    );
     const id = computeNextFindingId(allIds);
     const created = await prisma.finding.create({
-      data: {
-        id,
-        projectId: input.projectId,
-        title: input.title,
-        severity: input.severity,
-        status: input.status || "Aberto",
-        assignee: input.assignee || "",
-        discipline: input.discipline || "Segurança de Aplicações Web e Móveis",
-        owasp: input.owasp || "",
-        cwe: input.cwe || "",
-        cve: input.cve || "",
-        endpoint: input.endpoint || "",
-        description: input.description,
-        impact: input.impact || "",
-        evidence: input.evidence || "",
-        evidenceImage: input.evidenceImage || "",
-        remediation: input.remediation,
-      },
+      data: { id, ...input },
     });
     return serializeFinding(created);
   }
@@ -241,30 +205,17 @@ export async function createFinding(
 
 export async function updateFinding(
   id: string,
-  input: Partial<Omit<FindingRecord, "id" | "createdAt" | "updatedAt">>
+  input: FindingUpdateInput,
 ): Promise<FindingRecord | null> {
+  const data = stripUndefined(input);
   const prisma = getPrisma();
   if (prisma) {
-    const updated = await prisma.finding.update({
+    const exists = await prisma.finding.findUnique({
       where: { id },
-      data: {
-        ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
-        ...(input.title !== undefined ? { title: input.title } : {}),
-        ...(input.severity !== undefined ? { severity: input.severity } : {}),
-        ...(input.status !== undefined ? { status: input.status } : {}),
-        ...(input.assignee !== undefined ? { assignee: input.assignee } : {}),
-        ...(input.discipline !== undefined ? { discipline: input.discipline } : {}),
-        ...(input.owasp !== undefined ? { owasp: input.owasp } : {}),
-        ...(input.cwe !== undefined ? { cwe: input.cwe } : {}),
-        ...(input.cve !== undefined ? { cve: input.cve } : {}),
-        ...(input.endpoint !== undefined ? { endpoint: input.endpoint } : {}),
-        ...(input.description !== undefined ? { description: input.description } : {}),
-        ...(input.impact !== undefined ? { impact: input.impact } : {}),
-        ...(input.evidence !== undefined ? { evidence: input.evidence } : {}),
-        ...(input.evidenceImage !== undefined ? { evidenceImage: input.evidenceImage } : {}),
-        ...(input.remediation !== undefined ? { remediation: input.remediation } : {}),
-      },
+      select: { id: true },
     });
+    if (!exists) return null;
+    const updated = await prisma.finding.update({ where: { id }, data });
     return serializeFinding(updated);
   }
   const mem = getMemoryStore();
@@ -272,132 +223,54 @@ export async function updateFinding(
   if (idx === -1) return null;
   mem.findings[idx] = {
     ...mem.findings[idx],
-    ...input,
+    ...data,
     updatedAt: new Date().toISOString(),
   };
   return mem.findings[idx];
 }
 
-export async function deleteFinding(id: string): Promise<void> {
+export async function deleteFinding(id: string): Promise<boolean> {
   const prisma = getPrisma();
   if (prisma) {
-    await prisma.finding.delete({ where: { id } });
-    return;
+    const { count } = await prisma.finding.deleteMany({ where: { id } });
+    return count > 0;
   }
   const mem = getMemoryStore();
+  const prevLen = mem.findings.length;
   mem.findings = mem.findings.filter((f) => f.id !== id);
-}
-
-export async function resetToSeedData(): Promise<{
-  mode: "postgres" | "memory";
-  projects: ProjectRecord[];
-  findings: FindingRecord[];
-}> {
-  const prisma = getPrisma();
-  if (prisma) {
-    await prisma.finding.deleteMany();
-    await prisma.project.deleteMany();
-
-    for (const p of SEED_PROJECTS) {
-      await prisma.project.create({
-        data: {
-          id: p.id,
-          name: p.name,
-          type: p.type,
-          target: p.target,
-          environment: p.environment,
-          criticality: p.criticality,
-          owner: p.owner,
-          description: p.description,
-          createdAt: new Date(p.createdAt),
-        },
-      });
-    }
-    for (const f of SEED_FINDINGS) {
-      await prisma.finding.create({
-        data: {
-          id: f.id,
-          projectId: f.projectId,
-          title: f.title,
-          severity: f.severity,
-          status: f.status,
-          assignee: f.assignee,
-          discipline: f.discipline,
-          owasp: f.owasp,
-          cwe: f.cwe,
-          cve: f.cve,
-          endpoint: f.endpoint,
-          description: f.description,
-          impact: f.impact,
-          evidence: f.evidence,
-          evidenceImage: f.evidenceImage,
-          remediation: f.remediation,
-          createdAt: new Date(f.createdAt),
-          updatedAt: new Date(f.updatedAt),
-        },
-      });
-    }
-    return getAllState();
-  }
-
-  globalForMemory.vulncaseMemory = {
-    projects: structuredClone(SEED_PROJECTS),
-    findings: structuredClone(SEED_FINDINGS),
-  };
-  return getAllState();
+  return mem.findings.length < prevLen;
 }
 
 export async function importBackup(payload: {
   projects: ProjectRecord[];
   findings: FindingRecord[];
-}): Promise<{
-  mode: "postgres" | "memory";
-  projects: ProjectRecord[];
-  findings: FindingRecord[];
-}> {
+}): Promise<AppStateSnapshot> {
   const prisma = getPrisma();
   if (prisma) {
-    await prisma.finding.deleteMany();
-    await prisma.project.deleteMany();
-    for (const p of payload.projects) {
-      await prisma.project.create({
-        data: {
-          id: p.id,
-          name: p.name,
-          type: p.type,
-          target: p.target,
-          environment: p.environment || "Homologação",
-          criticality: p.criticality || "Alta",
-          owner: p.owner || "",
-          description: p.description || "",
-          createdAt: p.createdAt ? new Date(p.createdAt) : new Date(),
-        },
-      });
-    }
-    for (const f of payload.findings) {
-      await prisma.finding.create({
-        data: {
-          id: f.id,
-          projectId: f.projectId,
-          title: f.title,
-          severity: f.severity,
-          status: f.status || "Aberto",
-          assignee: f.assignee || "",
-          discipline: f.discipline || "",
-          owasp: f.owasp || "",
-          cwe: f.cwe || "",
-          cve: f.cve || "",
-          endpoint: f.endpoint || "",
-          description: f.description,
-          impact: f.impact || "",
-          evidence: f.evidence || "",
-          evidenceImage: f.evidenceImage || "",
-          remediation: f.remediation,
-          createdAt: f.createdAt ? new Date(f.createdAt) : new Date(),
-          updatedAt: f.updatedAt ? new Date(f.updatedAt) : new Date(),
-        },
-      });
-    }
+    await prisma.$transaction(async (tx) => {
+      await tx.finding.deleteMany();
+      await tx.project.deleteMany();
+
+      if (payload.projects.length > 0) {
+        await tx.project.createMany({
+          data: payload.projects.map((p) => ({
+            ...p,
+            createdAt: new Date(p.createdAt),
+            ...(p.updatedAt ? { updatedAt: new Date(p.updatedAt) } : {}),
+          })),
+        });
+      }
+
+      if (payload.findings.length > 0) {
+        await tx.finding.createMany({
+          data: payload.findings.map((f) => ({
+            ...f,
+            createdAt: new Date(f.createdAt),
+            updatedAt: new Date(f.updatedAt),
+          })),
+        });
+      }
+    });
     return getAllState();
   }
 
@@ -406,4 +279,11 @@ export async function importBackup(payload: {
     findings: structuredClone(payload.findings),
   };
   return getAllState();
+}
+
+export async function resetToSeedData(): Promise<AppStateSnapshot> {
+  return importBackup({
+    projects: SEED_PROJECTS,
+    findings: SEED_FINDINGS,
+  });
 }

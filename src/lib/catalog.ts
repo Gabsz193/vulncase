@@ -40,6 +40,16 @@ export const SEVERITIES = [
   { id: "Informativa", label: "Informativa", weight: 1 },
 ] as const;
 
+export const SEVERITY_IDS = [
+  "Crítica",
+  "Alta",
+  "Média",
+  "Baixa",
+  "Informativa",
+] as const;
+
+export const CRITICALITIES = ["Crítica", "Alta", "Média", "Baixa"] as const;
+
 export const STATUSES = [
   "Aberto",
   "Em Análise",
