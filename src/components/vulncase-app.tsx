@@ -67,6 +67,7 @@ import {
   generateMarkdownReport,
 } from "@/lib/report";
 import { OWASP_TOP_10_GUIDE, VULNCASE_SELF_HARDENING } from "@/lib/owasp";
+import { cn } from "@/lib/utils";
 import { ProjectDialog } from "./project-dialog";
 import { FindingDialog } from "./finding-dialog";
 import { FindingSheet, severityBadgeVariant } from "./finding-sheet";
@@ -106,6 +107,9 @@ export function VulnCaseApp({
   const [filterStatus, setFilterStatus] = useState("ALL");
   const [filterDiscipline, setFilterDiscipline] = useState("ALL");
   const [findingsMode, setFindingsMode] = useState<"table" | "kanban">("table");
+  // Kanban drag-and-drop
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverStatus, setDragOverStatus] = useState<string | null>(null);
   const [reportScope, setReportScope] = useState("ALL");
 
   // Dialogs & Sheet
@@ -279,7 +283,12 @@ export function VulnCaseApp({
     toast.success(editingId ? `Achado ${editingId} atualizado.` : "Achado registrado.");
   }
 
-  async function handleStatusChange(finding: FindingRecord, newStatus: string) {
+  async function handleStatusChange(
+    finding: FindingRecord,
+    newStatus: string,
+    openSheet = true,
+  ) {
+    if (finding.status === newStatus) return;
     const res = await fetch(`/api/findings/${finding.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -291,7 +300,7 @@ export function VulnCaseApp({
     }
     const updated: FindingRecord = await res.json();
     setFindings((prev) => prev.map((f) => (f.id === updated.id ? updated : f)));
-    setSelectedFinding(updated);
+    if (openSheet) setSelectedFinding(updated);
     toast.success(`Status de ${updated.id} alterado para "${newStatus}".`);
   }
 
@@ -985,11 +994,40 @@ export function VulnCaseApp({
                 </CardContent>
               </Card>
             ) : (
+              <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                Arraste um achado para outra coluna para mudar o status.
+              </p>
               <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                 {STATUSES.map((st) => {
                   const col = filteredFindings.filter((f) => f.status === st);
                   return (
-                    <Card key={st} className="flex min-h-[340px] flex-col">
+                    <Card
+                      key={st}
+                      onDragOver={(e) => {
+                        if (!draggingId) return;
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = "move";
+                        if (dragOverStatus !== st) setDragOverStatus(st);
+                      }}
+                      onDragLeave={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                          setDragOverStatus((cur) => (cur === st ? null : cur));
+                        }
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const id = e.dataTransfer.getData("text/plain") || draggingId;
+                        const finding = findings.find((f) => f.id === id);
+                        setDraggingId(null);
+                        setDragOverStatus(null);
+                        if (finding) void handleStatusChange(finding, st, false);
+                      }}
+                      className={cn(
+                        "flex min-h-[340px] flex-col transition-colors",
+                        dragOverStatus === st && "border-primary bg-muted/40 ring-2 ring-primary/20",
+                      )}
+                    >
                       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
                         <CardTitle className="text-sm font-medium">{st}</CardTitle>
                         <Badge variant="secondary">{col.length}</Badge>
@@ -1005,8 +1043,21 @@ export function VulnCaseApp({
                             <button
                               key={f.id}
                               type="button"
+                              draggable
+                              onDragStart={(e) => {
+                                e.dataTransfer.setData("text/plain", f.id);
+                                e.dataTransfer.effectAllowed = "move";
+                                setDraggingId(f.id);
+                              }}
+                              onDragEnd={() => {
+                                setDraggingId(null);
+                                setDragOverStatus(null);
+                              }}
                               onClick={() => setSelectedFinding(f)}
-                              className="rounded-md border bg-card p-2.5 text-left transition-colors hover:bg-muted/50"
+                              className={cn(
+                                "cursor-grab rounded-md border bg-card p-2.5 text-left transition-colors hover:bg-muted/50 active:cursor-grabbing",
+                                draggingId === f.id && "opacity-50",
+                              )}
                             >
                               <div className="flex items-center justify-between gap-1">
                                 <span className="font-mono text-[11px] text-muted-foreground">
@@ -1032,6 +1083,7 @@ export function VulnCaseApp({
                     </Card>
                   );
                 })}
+              </div>
               </div>
             )}
           </TabsContent>
