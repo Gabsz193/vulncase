@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -47,6 +47,8 @@ export function ProjectDialog({
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const formId = useId();
+
   useEffect(() => {
     if (open) {
       setName(editing?.name ?? "");
@@ -84,8 +86,8 @@ export function ProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90dvh] flex-col overflow-hidden sm:max-w-lg pb-0">
+        <DialogHeader className="shrink-0">
           <DialogTitle>
             {editing ? "Editar projeto ou ativo" : "Novo projeto ou ativo"}
           </DialogTitle>
@@ -95,7 +97,11 @@ export function ProjectDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="grid gap-4 pt-2">
+        <form
+          id={formId}
+          onSubmit={handleSubmit}
+          className="-mx-4 grid min-h-0 flex-auto gap-4 overflow-y-auto px-4 pt-1 scroll-fade-y"
+        >
           <div className="grid gap-2">
             <Label htmlFor="proj-name">Nome *</Label>
             <Input
@@ -192,8 +198,7 @@ export function ProjectDialog({
               placeholder="Escopo, stack e contexto do ativo..."
             />
           </div>
-
-          <DialogFooter>
+          <DialogFooter className="mb-0">
             <Button
               type="button"
               variant="outline"
@@ -201,7 +206,7 @@ export function ProjectDialog({
             >
               Cancelar
             </Button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" form={formId} disabled={saving}>
               {saving ? "Salvando..." : "Salvar projeto"}
             </Button>
           </DialogFooter>

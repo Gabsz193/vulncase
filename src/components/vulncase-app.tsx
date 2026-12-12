@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "cn";
 import {
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Download,
   FileText,
   FolderKanban,
@@ -56,6 +59,48 @@ const DEFAULT_FINDING_FILTERS: FindingsFilters = {
   status: "ALL",
 };
 
+function useHorizontalScrollArrows<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const update = () => {
+      setCanScrollLeft(el.scrollLeft > 1);
+      setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    };
+
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    if (el.firstElementChild) {
+      observer.observe(el.firstElementChild);
+    }
+
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+
+  const scroll = (direction: "left" | "right") => {
+    const el = ref.current;
+    if (!el) return;
+    const distance = Math.max(160, Math.round(el.clientWidth * 0.6));
+    el.scrollBy({
+      left: direction === "left" ? -distance : distance,
+      behavior: "smooth",
+    });
+  };
+
+  return { ref, canScrollLeft, canScrollRight, scroll };
+}
+
 export function VulnCaseApp({
   initialProjects,
   initialFindings,
@@ -64,6 +109,12 @@ export function VulnCaseApp({
   const [projects, setProjects] = useState<ProjectRecord[]>(initialProjects);
   const [findings, setFindings] = useState<FindingRecord[]>(initialFindings);
   const [activeTab, setActiveTab] = useState("dashboard");
+  const {
+    ref: tabsScrollRef,
+    canScrollLeft: canScrollTabsLeft,
+    canScrollRight: canScrollTabsRight,
+    scroll: scrollTabs,
+  } = useHorizontalScrollArrows<HTMLDivElement>();
 
   // Findings tab shared state
   const [findingFilters, setFindingFilters] = useState<FindingsFilters>(
@@ -272,9 +323,9 @@ export function VulnCaseApp({
       {/* Header */}
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur print:hidden">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 md:gap-2">
             <div className="flex items-center justify-center">
-              <Shield className="size-8" />
+              <Shield className="size-5 md:size-8" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -327,7 +378,7 @@ export function VulnCaseApp({
             </Button>
             <Button size="sm" onClick={() => openNewFindingDialog()}>
               <Plus className="mr-1.5 h-4 w-4" />
-              Novo achado
+              Achado
             </Button>
           </div>
         </div>
@@ -341,40 +392,97 @@ export function VulnCaseApp({
           className="space-y-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-            <TabsList>
-              <TabsTrigger value="dashboard" className="gap-1.5">
-                <LayoutDashboard className="h-4 w-4" />
-                Dashboard
-              </TabsTrigger>
-              <TabsTrigger value="projects" className="gap-1.5">
-                <FolderKanban className="h-4 w-4" />
-                Projetos
-                <Badge
-                  variant="secondary"
-                  className="ml-1 h-5 px-1.5 text-[11px]"
+            <div className="relative min-w-0 max-w-full">
+              <div
+                aria-hidden={!canScrollTabsLeft}
+                className={cn(
+                  "pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center bg-gradient-to-r from-background via-background/90 to-transparent pr-4 transition-opacity duration-200",
+                  canScrollTabsLeft ? "opacity-100" : "opacity-0",
+                )}
+              >
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  tabIndex={canScrollTabsLeft ? 0 : -1}
+                  onClick={() => scrollTabs("left")}
+                  aria-label="Rolar abas para a esquerda"
+                  className={cn(
+                    "h-7 w-7 rounded-full bg-background/80 text-muted-foreground shadow-xs backdrop-blur-xs hover:text-foreground",
+                    canScrollTabsLeft
+                      ? "pointer-events-auto"
+                      : "pointer-events-none",
+                  )}
                 >
-                  {projects.length}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger value="findings" className="gap-1.5">
-                <ShieldAlert className="h-4 w-4" />
-                Achados
-                <Badge
-                  variant="secondary"
-                  className="ml-1 h-5 px-1.5 text-[11px]"
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <div
+                ref={tabsScrollRef}
+                className="overflow-x-auto scrollbar-none"
+              >
+                <TabsList className="inline-flex w-max">
+                  <TabsTrigger value="dashboard" className="gap-1.5">
+                    <LayoutDashboard className="h-4 w-4" />
+                    Dashboard
+                  </TabsTrigger>
+                  <TabsTrigger value="projects" className="gap-1.5">
+                    <FolderKanban className="h-4 w-4" />
+                    Projetos
+                    <Badge
+                      variant="secondary"
+                      className="ml-1 h-5 px-1.5 text-[11px]"
+                    >
+                      {projects.length}
+                    </Badge>
+                  </TabsTrigger>
+                  <TabsTrigger value="findings" className="gap-1.5">
+                    <ShieldAlert className="h-4 w-4" />
+                    Achados
+                    <Badge
+                      variant="secondary"
+                      className="ml-1 h-5 px-1.5 text-[11px]"
+                    >
+                      {findings.length}
+                    </Badge>
+                  </TabsTrigger>
+                  <TabsTrigger value="owasp" className="gap-1.5">
+                    <BookOpen className="h-4 w-4" />
+                    OWASP Top 10
+                  </TabsTrigger>
+                  <TabsTrigger value="reports" className="gap-1.5">
+                    <FileText className="h-4 w-4" />
+                    Relatórios
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+
+              <div
+                aria-hidden={!canScrollTabsRight}
+                className={cn(
+                  "pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center bg-gradient-to-l from-background via-background/90 to-transparent pl-4 transition-opacity duration-200",
+                  canScrollTabsRight ? "opacity-100" : "opacity-0",
+                )}
+              >
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  tabIndex={canScrollTabsRight ? 0 : -1}
+                  onClick={() => scrollTabs("right")}
+                  aria-label="Rolar abas para a direita"
+                  className={cn(
+                    "h-7 w-7 rounded-full bg-background/80 text-muted-foreground shadow-xs backdrop-blur-xs hover:text-foreground",
+                    canScrollTabsRight
+                      ? "pointer-events-auto"
+                      : "pointer-events-none",
+                  )}
                 >
-                  {findings.length}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger value="owasp" className="gap-1.5">
-                <BookOpen className="h-4 w-4" />
-                OWASP Top 10
-              </TabsTrigger>
-              <TabsTrigger value="reports" className="gap-1.5">
-                <FileText className="h-4 w-4" />
-                Relatórios
-              </TabsTrigger>
-            </TabsList>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
 
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={handleExportJson}>

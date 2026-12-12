@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import {
   Dialog,
@@ -73,6 +73,8 @@ export function FindingDialog({
   const [evidenceImage, setEvidenceImage] = useState("");
   const [remediation, setRemediation] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const formId = useId();
 
   useEffect(() => {
     if (open) {
@@ -153,8 +155,8 @@ export function FindingDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90dvh] flex-col overflow-hidden sm:max-w-2xl pb-0">
+        <DialogHeader className="shrink-0">
           <DialogTitle>
             {editing
               ? `Editar achado (${editing.id})`
@@ -166,7 +168,11 @@ export function FindingDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="grid gap-4 pt-2">
+        <form
+          id={formId}
+          onSubmit={handleSubmit}
+          className="-mx-4 grid min-h-0 flex-auto gap-4 overflow-y-auto px-4 pt-1 scroll-fade-y"
+        >
           {duplicates.length > 0 && (
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
@@ -420,8 +426,7 @@ export function FindingDialog({
               placeholder="Passos recomendados ou trecho de código seguro..."
             />
           </div>
-
-          <DialogFooter>
+          <DialogFooter className="mb-0">
             <Button
               type="button"
               variant="outline"
@@ -429,7 +434,7 @@ export function FindingDialog({
             >
               Cancelar
             </Button>
-            <Button type="submit" disabled={saving}>
+            <Button form={formId} type="submit" disabled={saving}>
               {saving ? "Salvando..." : "Salvar achado"}
             </Button>
           </DialogFooter>

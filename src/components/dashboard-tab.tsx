@@ -181,28 +181,24 @@ export function DashboardTab({
             })}
           </CardContent>
         </Card>
-
-        <Card className="col-span-2">
-          <CardHeader>
-            <CardTitle className="text-base">Top categorias OWASP</CardTitle>
-            <CardDescription>
-              Recorrência nos achados registrados
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            {Object.entries(metrics.byOwasp)
-              .sort((a, b) => b[1] - a[1])
-              .map(([key, count]) => (
-                <Badge key={key} variant="secondary" className="gap-1.5 py-1">
-                  <span>{key}</span>
-                  <span className="font-mono text-muted-foreground">
-                    {count}
-                  </span>
-                </Badge>
-              ))}
-          </CardContent>
-        </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Top categorias OWASP</CardTitle>
+          <CardDescription>Recorrência nos achados registrados</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          {Object.entries(metrics.byOwasp)
+            .sort((a, b) => b[1] - a[1])
+            .map(([key, count]) => (
+              <Badge key={key} variant="secondary" className="gap-1.5 py-1">
+                <span>{key}</span>
+                <span className="font-mono text-muted-foreground">{count}</span>
+              </Badge>
+            ))}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
