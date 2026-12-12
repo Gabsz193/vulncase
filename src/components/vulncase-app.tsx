@@ -28,6 +28,7 @@ import { OwaspTab } from "./owasp-tab";
 import { ProjectDialog } from "./project-dialog";
 import { ProjectsTab } from "./projects-tab";
 import { ReportsTab } from "./reports-tab";
+import { ThemeToggle } from "./theme-toggle";
 import { Tooltip, TooltipTrigger, TooltipContent } from "./ui/tooltip";
 
 interface VulnCaseAppProps {
@@ -311,7 +312,8 @@ export function VulnCaseApp({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
             <Button
               variant="outline"
               size="sm"
