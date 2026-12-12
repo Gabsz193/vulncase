@@ -13,7 +13,6 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
       defaultTheme="light"
       enableSystem={false}
       storageKey="vulncase-theme"
-      disableTransitionOnChange
       {...props}
     >
       {children}
