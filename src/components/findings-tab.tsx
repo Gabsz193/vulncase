@@ -382,7 +382,7 @@ export function FindingsTab({
                           }}
                           onClick={() => onSelectFinding(f)}
                           className={cn(
-                            "cursor-grab rounded-md border bg-card p-2.5 text-left transition-colors hover:bg-muted/50 active:cursor-grabbing",
+                            "cursor-grab rounded-md border bg-card p-2.5 text-left transition-colors hover:bg-muted/50 active:cursor-grabbing dark:bg-muted/30 dark:hover:bg-muted/60",
                             draggingId === f.id && "opacity-50",
                           )}
                         >
