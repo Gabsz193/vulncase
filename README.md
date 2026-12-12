@@ -15,8 +15,9 @@ Protótipo funcional desenvolvido para o **Projeto Integrador: Desenvolvimento d
 ## Stack
 
 - **Framework:** Next.js 16 (App Router + TypeScript)
-- **Banco de Dados & ORM:** PostgreSQL 16 + **Prisma v7** (`prisma.config.ts` + `@prisma/adapter-pg`)
-- **UI:** **shadcn/ui** com **Radix UI** (`Button`, `Card`, `Badge`, `Table`, `Tabs`, `Dialog`, `Sheet`, `Select`, `Input`, `Textarea`, `Progress`, `Alert`, `Separator`, `Sonner`) + Lucide Icons
+- **Banco de Dados & ORM:** PostgreSQL 16 + **Prisma v7** (`prisma.config.ts` + `@prisma/adapter-pg`), com **fallback automático em memória** quando `DATABASE_URL` não está definida
+- **Validação:** **Zod** (schemas compartilhados para projetos, achados e importação de backup)
+- **UI:** **Tailwind CSS v4** + **shadcn/ui** com **Radix UI** (`Button`, `Card`, `Badge`, `Table`, `Tabs`, `Dialog`, `Sheet`, `Select`, `Input`, `Textarea`, `Progress`, `Alert`, `Separator`, `Sonner`) + Lucide Icons
 - **Ambiente Local:** Docker Compose (`db` + `app` com `prisma db push` e seed automático)
 
 ## Funcionalidades
