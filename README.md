@@ -24,7 +24,7 @@ Protótipo funcional desenvolvido para o **Projeto Integrador: Desenvolvimento d
 
 - **Projetos e Ativos:** cadastro completo de aplicações web, APIs, apps móveis e ativos de rede/infra.
 - **Gestão de Achados:** tabela filtrável + quadro **Kanban** por status, severidade, responsável, evidências (texto/PoC e print) e painel lateral (`Sheet`) com troca rápida de status.
-- **Classificação OWASP Top 10, CWE e CVE:** catálogos padronizados e vinculação às 3 disciplinas do módulo (Segurança de Redes, Aplicações Web e Móveis, Código Seguro).
+- **Classificação OWASP Top 10, CWE e CVE:** catálogos padronizados e vinculação nos achados.
 - **Deduplicação Automática:** detecção em tempo real de achados semelhantes por projeto, título, CWE/OWASP e endpoint.
 - **Dashboard & Relatórios:** KPIs, nota de postura (`A`–`F`), resumo executivo automático, exportação em **Markdown (`.md`)**, **PDF (impressão)** e backup/restauração em **JSON**.
 
