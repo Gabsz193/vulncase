@@ -34,7 +34,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  DISCIPLINES,
   SEVERITIES,
   STATUSES,
   type FindingRecord,
@@ -48,7 +47,6 @@ export interface FindingsFilters {
   project: string;
   severity: string;
   status: string;
-  discipline: string;
 }
 
 interface FindingsTabProps {
@@ -95,12 +93,12 @@ export function FindingsTab({
 
     return findings
       .filter((f) => {
-        if (filters.project !== "ALL" && f.projectId !== filters.project) return false;
-        if (filters.severity !== "ALL" && f.severity !== filters.severity) return false;
-        if (filters.status !== "ALL" && f.status !== filters.status) return false;
-        if (filters.discipline !== "ALL" && f.discipline !== filters.discipline) {
+        if (filters.project !== "ALL" && f.projectId !== filters.project)
           return false;
-        }
+        if (filters.severity !== "ALL" && f.severity !== filters.severity)
+          return false;
+        if (filters.status !== "ALL" && f.status !== filters.status)
+          return false;
         if (q) {
           const hay = [
             f.id,
@@ -118,7 +116,9 @@ export function FindingsTab({
         }
         return true;
       })
-      .sort((a, b) => (sevOrder[a.severity] ?? 9) - (sevOrder[b.severity] ?? 9));
+      .sort(
+        (a, b) => (sevOrder[a.severity] ?? 9) - (sevOrder[b.severity] ?? 9),
+      );
   }, [findings, filters]);
 
   return (
@@ -180,23 +180,6 @@ export function FindingsTab({
             {STATUSES.map((st) => (
               <SelectItem key={st} value={st}>
                 {st}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Select
-          value={filters.discipline}
-          onValueChange={(discipline) => onFiltersChange({ discipline })}
-        >
-          <SelectTrigger className="w-[190px]">
-            <SelectValue placeholder="Disciplina" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">Todas disciplinas</SelectItem>
-            {DISCIPLINES.map((d) => (
-              <SelectItem key={d} value={d}>
-                {d}
               </SelectItem>
             ))}
           </SelectContent>
@@ -292,7 +275,7 @@ export function FindingsTab({
                       <TableCell className="max-w-[280px]">
                         <div className="truncate font-medium">{f.title}</div>
                         <div className="truncate font-mono text-xs text-muted-foreground">
-                          {f.endpoint || f.discipline}
+                          {f.endpoint}
                         </div>
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-sm">
@@ -352,13 +335,16 @@ export function FindingsTab({
                     if (dragOverStatus !== st) setDragOverStatus(st);
                   }}
                   onDragLeave={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    if (
+                      !e.currentTarget.contains(e.relatedTarget as Node | null)
+                    ) {
                       setDragOverStatus((cur) => (cur === st ? null : cur));
                     }
                   }}
                   onDrop={(e) => {
                     e.preventDefault();
-                    const id = e.dataTransfer.getData("text/plain") || draggingId;
+                    const id =
+                      e.dataTransfer.getData("text/plain") || draggingId;
                     const finding = findings.find((f) => f.id === id);
                     setDraggingId(null);
                     setDragOverStatus(null);

@@ -6,19 +6,19 @@ import "./globals.css";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
-  preload: true
+  preload: true,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-  preload: true
+  preload: true,
 });
 
 export const metadata: Metadata = {
-  title: "VulnCase — Gestão de Vulnerabilidades",
+  title: "VulnCase",
   description:
-    "Protótipo funcional de gestão de achados, riscos e correções de segurança (Trilha 3 · ICC330 UFAM).",
+    "Protótipo funcional de gestão de achados, riscos e correções de segurança.",
 };
 
 export default function RootLayout({

@@ -104,12 +104,12 @@ export function ReportsTab({
         </div>
       </div>
 
-      <Card className="print:border-0 print:shadow-none">
+      <Card className="print:border-0 print:shadow-none gap-0">
         <CardHeader className="border-b">
           <div className="flex items-start justify-between gap-4">
             <div>
               <CardTitle className="text-xl">
-                Relatório de Gestão de Vulnerabilidades — VulnCase
+                Relatório de Gestão de Vulnerabilidades
               </CardTitle>
               <CardDescription className="mt-1">
                 Escopo:{" "}
@@ -118,7 +118,7 @@ export function ReportsTab({
                   : projectMap[reportScope]?.name || reportScope}
               </CardDescription>
             </div>
-            <Badge variant="outline" className="px-3 py-1 text-base font-semibold">
+            <Badge variant="outline" className="px-4 py-3 text-sm">
               Conceito {reportMetrics.postureGrade}
             </Badge>
           </div>
@@ -126,9 +126,13 @@ export function ReportsTab({
         <CardContent className="space-y-6 pt-6">
           <div className="space-y-2">
             <h3 className="text-sm font-semibold">1. Resumo Executivo</h3>
-            <p className="text-sm text-muted-foreground">
-              {generateExecutiveSummary(reportProjects, reportFindings)}
-            </p>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              {generateExecutiveSummary(reportProjects, reportFindings).map(
+                (line, i) => (
+                  <li key={i}>{line}</li>
+                ),
+              )}
+            </ul>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -138,15 +142,21 @@ export function ReportsTab({
             </div>
             <div className="rounded-md border p-3">
               <p className="text-xs text-muted-foreground">Pendentes</p>
-              <p className="text-2xl font-semibold">{reportMetrics.openCount}</p>
+              <p className="text-2xl font-semibold">
+                {reportMetrics.openCount}
+              </p>
             </div>
             <div className="rounded-md border p-3">
               <p className="text-xs text-muted-foreground">Resolvidos</p>
-              <p className="text-2xl font-semibold">{reportMetrics.resolvedCount}</p>
+              <p className="text-2xl font-semibold">
+                {reportMetrics.resolvedCount}
+              </p>
             </div>
             <div className="rounded-md border p-3">
               <p className="text-xs text-muted-foreground">Remediação</p>
-              <p className="text-2xl font-semibold">{reportMetrics.remediationRate}%</p>
+              <p className="text-2xl font-semibold">
+                {reportMetrics.remediationRate}%
+              </p>
             </div>
           </div>
 

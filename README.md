@@ -1,6 +1,6 @@
-# VulnCase — Gestão de Achados, Riscos e Correções
+# VulnCase: Gestão de Achados, Riscos e Correções
 
-Protótipo funcional desenvolvido para o **Projeto Integrador: Desenvolvimento de Ferramentas de Segurança Aplicada** (`ICC330` — IComp / UFAM), seguindo a **Trilha 3 — VulnCase**.
+Protótipo funcional desenvolvido para o **Projeto Integrador: Desenvolvimento de Ferramentas de Segurança Aplicada**, seguindo a **Trilha 3: VulnCase**.
 
 ## Equipe
 
@@ -42,7 +42,7 @@ docker compose -f compose.yml -f compose.dev.yml up --build
 docker compose -f compose.yml -f compose.prod.yml up --build
 ```
 
-Acesse **http://localhost:3000** — o container sobe o PostgreSQL 16, aplica o schema do Prisma v7 (`prisma db push`), popula o seed inicial e inicia o Next.js automaticamente.
+Acesse **http://localhost:3000**! O container sobe o PostgreSQL 16, aplica o schema do Prisma v7 (`prisma db push`), popula o seed inicial e inicia o Next.js automaticamente.
 
 ## Rodar em desenvolvimento (fora do Docker)
 

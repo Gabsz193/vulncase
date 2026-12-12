@@ -69,7 +69,6 @@ function serializeFinding(f: {
   severity: string;
   status: string;
   assignee: string;
-  discipline: string;
   owasp: string;
   cwe: string;
   cve: string;
@@ -182,9 +181,9 @@ export async function createFinding(
 ): Promise<FindingRecord> {
   const prisma = getPrisma();
   if (prisma) {
-    const allIds = (await prisma.finding.findMany({ select: { id: true } })).map(
-      (r) => r.id,
-    );
+    const allIds = (
+      await prisma.finding.findMany({ select: { id: true } })
+    ).map((r) => r.id);
     const id = computeNextFindingId(allIds);
     const created = await prisma.finding.create({
       data: { id, ...input },

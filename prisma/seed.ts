@@ -14,7 +14,9 @@ async function main() {
   try {
     const existingProjects = await prisma.project.count();
     if (existingProjects > 0) {
-      console.log(`Seed ignorado: já existem ${existingProjects} projeto(s) no banco.`);
+      console.log(
+        `Seed ignorado: já existem ${existingProjects} projeto(s) no banco.`,
+      );
       return;
     }
 
@@ -47,7 +49,6 @@ async function main() {
           severity: f.severity,
           status: f.status,
           assignee: f.assignee,
-          discipline: f.discipline,
           owasp: f.owasp,
           cwe: f.cwe,
           cve: f.cve,
@@ -64,7 +65,7 @@ async function main() {
     }
 
     console.log(
-      `Seed concluído: ${SEED_PROJECTS.length} projetos e ${SEED_FINDINGS.length} achados inseridos.`
+      `Seed concluído: ${SEED_PROJECTS.length} projetos e ${SEED_FINDINGS.length} achados inseridos.`,
     );
   } finally {
     await prisma.$disconnect();

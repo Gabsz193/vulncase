@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import {
-  DISCIPLINES,
   SEVERITIES,
   STATUSES,
   type FindingRecord,
@@ -68,7 +67,8 @@ export function DashboardTab({
           </CardHeader>
           <CardContent>
             <p className="text-xs text-muted-foreground">
-              {metrics.openCount} pendente(s) · {metrics.resolvedCount} resolvido(s)
+              {metrics.openCount} pendente(s) · {metrics.resolvedCount}{" "}
+              resolvido(s)
             </p>
           </CardContent>
         </Card>
@@ -90,7 +90,9 @@ export function DashboardTab({
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Taxa de remediação</CardDescription>
-            <CardTitle className="text-3xl">{metrics.remediationRate}%</CardTitle>
+            <CardTitle className="text-3xl">
+              {metrics.remediationRate}%
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <Progress value={metrics.remediationRate} className="h-2" />
@@ -127,12 +129,16 @@ export function DashboardTab({
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Achados por severidade</CardTitle>
-            <CardDescription>Distribuição consolidada por criticidade</CardDescription>
+            <CardDescription>
+              Distribuição consolidada por criticidade
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {SEVERITIES.map((s) => {
               const count = metrics.bySeverity[s.id] || 0;
-              const pct = metrics.total ? Math.round((count / metrics.total) * 100) : 0;
+              const pct = metrics.total
+                ? Math.round((count / metrics.total) * 100)
+                : 0;
               return (
                 <div key={s.id} className="space-y-1">
                   <div className="flex items-center justify-between text-sm">
@@ -151,12 +157,16 @@ export function DashboardTab({
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Ciclo de remediação</CardTitle>
-            <CardDescription>Status atual dos achados registrados</CardDescription>
+            <CardDescription>
+              Status atual dos achados registrados
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {STATUSES.map((st) => {
               const count = metrics.byStatus[st] || 0;
-              const pct = metrics.total ? Math.round((count / metrics.total) * 100) : 0;
+              const pct = metrics.total
+                ? Math.round((count / metrics.total) * 100)
+                : 0;
               return (
                 <div key={st} className="space-y-1">
                   <div className="flex items-center justify-between text-sm">
@@ -172,36 +182,12 @@ export function DashboardTab({
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Disciplinas do módulo</CardTitle>
-            <CardDescription>
-              Integração entre Redes, Web/Mobile e Código Seguro
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {DISCIPLINES.map((d) => {
-              const count = metrics.byDiscipline[d] || 0;
-              const pct = metrics.total ? Math.round((count / metrics.total) * 100) : 0;
-              return (
-                <div key={d} className="space-y-1">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="truncate pr-2">{d}</span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {count}
-                    </span>
-                  </div>
-                  <Progress value={pct} className="h-2" />
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
-
-        <Card>
+        <Card className="col-span-2">
           <CardHeader>
             <CardTitle className="text-base">Top categorias OWASP</CardTitle>
-            <CardDescription>Recorrência nos achados registrados</CardDescription>
+            <CardDescription>
+              Recorrência nos achados registrados
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {Object.entries(metrics.byOwasp)
@@ -209,7 +195,9 @@ export function DashboardTab({
               .map(([key, count]) => (
                 <Badge key={key} variant="secondary" className="gap-1.5 py-1">
                   <span>{key}</span>
-                  <span className="font-mono text-muted-foreground">{count}</span>
+                  <span className="font-mono text-muted-foreground">
+                    {count}
+                  </span>
                 </Badge>
               ))}
           </CardContent>
@@ -223,7 +211,8 @@ export function DashboardTab({
               Prioridade imediata (Críticos e Altos pendentes)
             </CardTitle>
             <CardDescription>
-              Clique em um achado para inspecionar evidências ou atualizar o status
+              Clique em um achado para inspecionar evidências ou atualizar o
+              status
             </CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={onViewAllFindings}>
@@ -246,14 +235,19 @@ export function DashboardTab({
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="shrink-0 font-mono text-xs">
+                      <Badge
+                        variant="outline"
+                        className="shrink-0 font-mono text-xs"
+                      >
                         {f.id}
                       </Badge>
-                      <span className="truncate text-sm font-medium">{f.title}</span>
+                      <span className="truncate text-sm font-medium">
+                        {f.title}
+                      </span>
                     </div>
                     <p className="mt-1 truncate text-xs text-muted-foreground">
-                      {projectMap[f.projectId]?.name || f.projectId} · Responsável:{" "}
-                      {f.assignee || "Não atribuído"} · {f.owasp}
+                      {projectMap[f.projectId]?.name || f.projectId} ·
+                      Responsável: {f.assignee || "Não atribuído"} · {f.owasp}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">

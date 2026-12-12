@@ -52,7 +52,6 @@ const DEFAULT_FINDING_FILTERS: FindingsFilters = {
   project: "ALL",
   severity: "ALL",
   status: "ALL",
-  discipline: "ALL",
 };
 
 export function VulnCaseApp({
@@ -72,21 +71,29 @@ export function VulnCaseApp({
 
   // Dialogs & Sheet
   const [projectDialogOpen, setProjectDialogOpen] = useState(false);
-  const [editingProject, setEditingProject] = useState<ProjectRecord | null>(null);
+  const [editingProject, setEditingProject] = useState<ProjectRecord | null>(
+    null,
+  );
   const [findingDialogOpen, setFindingDialogOpen] = useState(false);
-  const [editingFinding, setEditingFinding] = useState<FindingRecord | null>(null);
+  const [editingFinding, setEditingFinding] = useState<FindingRecord | null>(
+    null,
+  );
   const [presetOwasp, setPresetOwasp] = useState<{
     owasp: string;
     cwe: string;
   } | null>(null);
-  const [selectedFinding, setSelectedFinding] = useState<FindingRecord | null>(null);
+  const [selectedFinding, setSelectedFinding] = useState<FindingRecord | null>(
+    null,
+  );
 
   const projectMap = useMemo(
     () => Object.fromEntries(projects.map((p) => [p.id, p])),
     [projects],
   );
 
-  function openNewFindingDialog(preset: { owasp: string; cwe: string } | null = null) {
+  function openNewFindingDialog(
+    preset: { owasp: string; cwe: string } | null = null,
+  ) {
     if (projects.length === 0) {
       toast.info("Cadastre um projeto primeiro.");
       setEditingProject(null);
@@ -133,7 +140,9 @@ export function VulnCaseApp({
         ? `Excluir "${project.name}" e ${count} achado(s) vinculado(s)?`
         : `Excluir "${project.name}"?`;
     if (!confirm(msg)) return;
-    const res = await fetch(`/api/projects/${project.id}`, { method: "DELETE" });
+    const res = await fetch(`/api/projects/${project.id}`, {
+      method: "DELETE",
+    });
     if (!res.ok) {
       toast.error("Erro ao excluir projeto.");
       return;
@@ -159,7 +168,9 @@ export function VulnCaseApp({
       return;
     }
     await refreshState();
-    toast.success(editingId ? `Achado ${editingId} atualizado.` : "Achado registrado.");
+    toast.success(
+      editingId ? `Achado ${editingId} atualizado.` : "Achado registrado.",
+    );
   }
 
   async function handleStatusChange(
@@ -185,7 +196,9 @@ export function VulnCaseApp({
 
   async function handleDeleteFinding(finding: FindingRecord) {
     if (!confirm(`Excluir permanentemente o achado ${finding.id}?`)) return;
-    const res = await fetch(`/api/findings/${finding.id}`, { method: "DELETE" });
+    const res = await fetch(`/api/findings/${finding.id}`, {
+      method: "DELETE",
+    });
     if (!res.ok) {
       toast.error("Erro ao excluir achado.");
       return;
@@ -266,16 +279,16 @@ export function VulnCaseApp({
                 <span className="text-base font-semibold tracking-tight">
                   VulnCase
                 </span>
-                {storageMode !== "postgres" && (
+                {(storageMode !== "postgres" && (
                   <Badge
                     variant="secondary"
                     className="hidden gap-1 text-[11px] md:inline-flex"
                   >
                     <Database className="h-3 w-3" />
                     Demo
-                    
                   </Badge>
-                ) || undefined}
+                )) ||
+                  undefined}
               </div>
               <p className="hidden text-xs text-muted-foreground sm:block">
                 Gestão de achados, riscos e correções de segurança
@@ -305,7 +318,11 @@ export function VulnCaseApp({
 
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs
+          value={activeTab}
+          onValueChange={setActiveTab}
+          className="space-y-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
             <TabsList>
               <TabsTrigger value="dashboard" className="gap-1.5">
@@ -315,14 +332,20 @@ export function VulnCaseApp({
               <TabsTrigger value="projects" className="gap-1.5">
                 <FolderKanban className="h-4 w-4" />
                 Projetos
-                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[11px]">
+                <Badge
+                  variant="secondary"
+                  className="ml-1 h-5 px-1.5 text-[11px]"
+                >
                   {projects.length}
                 </Badge>
               </TabsTrigger>
               <TabsTrigger value="findings" className="gap-1.5">
                 <ShieldAlert className="h-4 w-4" />
                 Achados
-                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[11px]">
+                <Badge
+                  variant="secondary"
+                  className="ml-1 h-5 px-1.5 text-[11px]"
+                >
                   {findings.length}
                 </Badge>
               </TabsTrigger>
@@ -416,7 +439,9 @@ export function VulnCaseApp({
                 });
                 setActiveTab("findings");
               }}
-              onCreateFindingForCategory={(preset) => openNewFindingDialog(preset)}
+              onCreateFindingForCategory={(preset) =>
+                openNewFindingDialog(preset)
+              }
             />
           </TabsContent>
 
@@ -452,7 +477,9 @@ export function VulnCaseApp({
       <FindingSheet
         finding={selectedFinding}
         projectName={
-          selectedFinding ? projectMap[selectedFinding.projectId]?.name || "—" : ""
+          selectedFinding
+            ? projectMap[selectedFinding.projectId]?.name || "—"
+            : ""
         }
         onClose={() => setSelectedFinding(null)}
         onEdit={(f) => {

@@ -32,7 +32,7 @@ interface FindingSheetProps {
 }
 
 export function severityBadgeVariant(
-  severity: string
+  severity: string,
 ): "destructive" | "default" | "secondary" | "outline" {
   if (severity === "Crítica") return "destructive";
   if (severity === "Alta") return "default";
@@ -66,7 +66,7 @@ export function FindingSheet({
                 {finding.title}
               </SheetTitle>
               <SheetDescription className="text-left">
-                {projectName} · {finding.discipline || "Segurança Aplicada"}
+                {projectName}
               </SheetDescription>
             </SheetHeader>
 
@@ -95,11 +95,18 @@ export function FindingSheet({
               <div className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/40 p-3 text-sm">
                 <div>
                   <p className="text-xs text-muted-foreground">Responsável</p>
-                  <p className="font-medium">{finding.assignee || "Não atribuído"}</p>
+                  <p className="font-medium">
+                    {finding.assignee || "Não atribuído"}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Endpoint / Alvo</p>
-                  <p className="truncate font-mono text-xs" title={finding.endpoint}>
+                  <p className="text-xs text-muted-foreground">
+                    Endpoint / Alvo
+                  </p>
+                  <p
+                    className="truncate font-mono text-xs"
+                    title={finding.endpoint}
+                  >
                     {finding.endpoint || "—"}
                   </p>
                 </div>
@@ -122,7 +129,9 @@ export function FindingSheet({
                 <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Descrição técnica
                 </h4>
-                <p className="whitespace-pre-line text-sm">{finding.description}</p>
+                <p className="whitespace-pre-line text-sm">
+                  {finding.description}
+                </p>
               </div>
 
               {finding.impact && (
@@ -130,7 +139,9 @@ export function FindingSheet({
                   <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Impacto
                   </h4>
-                  <p className="whitespace-pre-line text-sm">{finding.impact}</p>
+                  <p className="whitespace-pre-line text-sm">
+                    {finding.impact}
+                  </p>
                 </div>
               )}
 

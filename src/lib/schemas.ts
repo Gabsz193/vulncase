@@ -2,7 +2,6 @@ import { z } from "zod";
 import {
   ASSET_TYPES,
   CRITICALITIES,
-  DISCIPLINES,
   ENVIRONMENTS,
   SEVERITY_IDS,
   STATUSES,
@@ -57,7 +56,6 @@ export const findingFormSchema = z.object({
   severity: z.enum(SEVERITY_IDS, "Severidade inválida"),
   status: z.enum(STATUSES, "Status inválido"),
   assignee: z.string().trim(),
-  discipline: z.enum(DISCIPLINES, "Disciplina inválida"),
   owasp: z.string().trim(),
   cwe: z.string().trim(),
   cve: z.string().trim(),
@@ -78,9 +76,6 @@ export const findingCreateSchema = z.object({
   severity: findingFormSchema.shape.severity.default("Alta"),
   status: findingFormSchema.shape.status.default("Aberto"),
   assignee: findingFormSchema.shape.assignee.default(""),
-  discipline: findingFormSchema.shape.discipline.default(
-    "Segurança de Aplicações Web e Móveis",
-  ),
   owasp: findingFormSchema.shape.owasp.default(""),
   cwe: findingFormSchema.shape.cwe.default(""),
   cve: findingFormSchema.shape.cve.default(""),

@@ -25,7 +25,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import {
   COMMON_CWES,
-  DISCIPLINES,
   OWASP_TOP_10,
   SEVERITIES,
   STATUSES,
@@ -45,7 +44,7 @@ interface FindingDialogProps {
   onInspectExisting: (finding: FindingRecord) => void;
   onSave: (
     data: Omit<FindingRecord, "id" | "createdAt" | "updatedAt">,
-    editingId?: string
+    editingId?: string,
   ) => Promise<void>;
 }
 
@@ -61,7 +60,6 @@ export function FindingDialog({
 }: FindingDialogProps) {
   const [title, setTitle] = useState("");
   const [projectId, setProjectId] = useState("");
-  const [discipline, setDiscipline] = useState<string>(DISCIPLINES[1]);
   const [severity, setSeverity] = useState<string>("Alta");
   const [status, setStatus] = useState<string>("Aberto");
   const [assignee, setAssignee] = useState("");
@@ -80,7 +78,6 @@ export function FindingDialog({
     if (open) {
       setTitle(editing?.title ?? "");
       setProjectId(editing?.projectId ?? projects[0]?.id ?? "");
-      setDiscipline(editing?.discipline ?? DISCIPLINES[1]);
       setSeverity(editing?.severity ?? "Alta");
       setStatus(editing?.status ?? "Aberto");
       setAssignee(editing?.assignee ?? "");
@@ -101,9 +98,9 @@ export function FindingDialog({
       findPotentialDuplicates(
         { title, projectId, endpoint, cwe, owasp },
         existingFindings,
-        editing?.id ?? null
+        editing?.id ?? null,
       ),
-    [title, projectId, endpoint, cwe, owasp, existingFindings, editing?.id]
+    [title, projectId, endpoint, cwe, owasp, existingFindings, editing?.id],
   );
 
   function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -120,14 +117,19 @@ export function FindingDialog({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim() || !projectId || !description.trim() || !remediation.trim()) return;
+    if (
+      !title.trim() ||
+      !projectId ||
+      !description.trim() ||
+      !remediation.trim()
+    )
+      return;
     setSaving(true);
     try {
       await onSave(
         {
           projectId,
           title: title.trim(),
-          discipline,
           severity,
           status,
           assignee: assignee.trim(),
@@ -141,7 +143,7 @@ export function FindingDialog({
           evidenceImage,
           remediation: remediation.trim(),
         },
-        editing?.id
+        editing?.id,
       );
       onOpenChange(false);
     } finally {
@@ -154,14 +156,17 @@ export function FindingDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {editing ? `Editar achado (${editing.id})` : "Novo achado de segurança"}
+            {editing
+              ? `Editar achado (${editing.id})`
+              : "Novo achado de segurança"}
           </DialogTitle>
           <DialogDescription>
-            Documente a vulnerabilidade, classificação OWASP/CWE, evidências e correção proposta.
+            Documente a vulnerabilidade, classificação OWASP/CWE, evidências e
+            correção proposta.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="grid gap-4 py-2">
+        <form onSubmit={handleSubmit} className="grid gap-4 pt-2">
           {duplicates.length > 0 && (
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
@@ -174,7 +179,10 @@ export function FindingDialog({
                   >
                     <div className="min-w-0 text-xs">
                       <div className="flex items-center gap-1.5 font-medium">
-                        <Badge variant="outline" className="font-mono text-[11px]">
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-[11px]"
+                        >
                           {m.finding.id}
                         </Badge>
                         <span className="truncate">{m.finding.title}</span>
@@ -211,38 +219,20 @@ export function FindingDialog({
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="grid gap-2">
-              <Label>Projeto / Ativo *</Label>
-              <Select value={projectId} onValueChange={setProjectId}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Selecione um projeto" />
-                </SelectTrigger>
-                <SelectContent>
-                  {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid gap-2">
-              <Label>Disciplina relacionada</Label>
-              <Select value={discipline} onValueChange={setDiscipline}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DISCIPLINES.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {d}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="grid gap-2">
+            <Label>Projeto / Ativo *</Label>
+            <Select value={projectId} onValueChange={setProjectId}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Selecione um projeto" />
+              </SelectTrigger>
+              <SelectContent>
+                {projects.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -315,7 +305,7 @@ export function FindingDialog({
             <div className="grid gap-2">
               <Label>CWE</Label>
               <Select value={cwe} onValueChange={setCwe}>
-                <SelectTrigger className="w-full">  
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -387,7 +377,9 @@ export function FindingDialog({
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="find-image">Evidência visual (opcional, máx. 2MB)</Label>
+            <Label htmlFor="find-image">
+              Evidência visual (opcional, máx. 2MB)
+            </Label>
             <div className="flex items-center gap-2">
               <Input
                 id="find-image"

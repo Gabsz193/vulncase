@@ -18,7 +18,6 @@ export interface FindingRecord {
   severity: string;
   status: string;
   assignee: string;
-  discipline: string;
   owasp: string;
   cwe: string;
   cve: string;
@@ -57,12 +56,6 @@ export const STATUSES = [
   "Validando",
   "Corrigido",
   "Risco Aceito",
-] as const;
-
-export const DISCIPLINES = [
-  "Segurança de Redes",
-  "Segurança de Aplicações Web e Móveis",
-  "Projeto e Desenvolvimento de Código Seguro",
 ] as const;
 
 export const ASSET_TYPES = [
@@ -168,7 +161,6 @@ export const SEED_FINDINGS: FindingRecord[] = [
     severity: "Crítica",
     status: "Em Correção",
     assignee: "Luiz Gabriel",
-    discipline: "Segurança de Aplicações Web e Móveis",
     owasp: "A03:2021 - Injection",
     cwe: "CWE-89 - SQL Injection",
     cve: "",
@@ -192,7 +184,6 @@ export const SEED_FINDINGS: FindingRecord[] = [
     severity: "Crítica",
     status: "Aberto",
     assignee: "Ronald Vieira",
-    discipline: "Segurança de Redes",
     owasp: "Rede/Infra - Exposição de Serviço",
     cwe: "CWE-306 - Missing Authentication for Critical Function",
     cve: "CVE-1999-0651",
@@ -212,11 +203,11 @@ export const SEED_FINDINGS: FindingRecord[] = [
   {
     id: "VULN-003",
     projectId: "proj-portal-web",
-    title: "IDOR no download de histórico escolar (/api/students/:id/transcript)",
+    title:
+      "IDOR no download de histórico escolar (/api/students/:id/transcript)",
     severity: "Alta",
     status: "Em Análise",
     assignee: "Pedro",
-    discipline: "Projeto e Desenvolvimento de Código Seguro",
     owasp: "A01:2021 - Broken Access Control",
     cwe: "CWE-639 - Authorization Bypass Through User-Controlled Key (IDOR)",
     cve: "",
@@ -240,7 +231,6 @@ export const SEED_FINDINGS: FindingRecord[] = [
     severity: "Alta",
     status: "Validando",
     assignee: "Paulo",
-    discipline: "Segurança de Aplicações Web e Móveis",
     owasp: "M9:2024 - Insecure Data Storage (Mobile)",
     cwe: "CWE-312 - Cleartext Storage of Sensitive Information",
     cve: "",
@@ -264,7 +254,6 @@ export const SEED_FINDINGS: FindingRecord[] = [
     severity: "Alta",
     status: "Corrigido",
     assignee: "Abel",
-    discipline: "Segurança de Aplicações Web e Móveis",
     owasp: "A03:2021 - Injection",
     cwe: "CWE-79 - Cross-Site Scripting (XSS)",
     cve: "",
@@ -284,11 +273,11 @@ export const SEED_FINDINGS: FindingRecord[] = [
   {
     id: "VULN-006",
     projectId: "proj-mobile-campus",
-    title: "Chave de API hardcoded e logging de dados sensíveis no código-fonte",
+    title:
+      "Chave de API hardcoded e logging de dados sensíveis no código-fonte",
     severity: "Média",
     status: "Aberto",
     assignee: "Paulo",
-    discipline: "Projeto e Desenvolvimento de Código Seguro",
     owasp: "A09:2021 - Security Logging and Monitoring Failures",
     cwe: "CWE-798 - Use of Hard-coded Credentials",
     cve: "",
@@ -312,7 +301,6 @@ export const SEED_FINDINGS: FindingRecord[] = [
     severity: "Média",
     status: "Em Correção",
     assignee: "Ronald Vieira",
-    discipline: "Segurança de Redes",
     owasp: "A05:2021 - Security Misconfiguration",
     cwe: "CWE-16 - Security Misconfiguration",
     cve: "",
@@ -336,7 +324,6 @@ export const SEED_FINDINGS: FindingRecord[] = [
     severity: "Baixa",
     status: "Corrigido",
     assignee: "Luiz Gabriel",
-    discipline: "Projeto e Desenvolvimento de Código Seguro",
     owasp: "A07:2021 - Identification and Authentication Failures",
     cwe: "CWE-287 - Improper Authentication",
     cve: "",

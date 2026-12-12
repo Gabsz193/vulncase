@@ -1,9 +1,4 @@
-import {
-  DISCIPLINES,
-  SEVERITIES,
-  type FindingRecord,
-  type ProjectRecord,
-} from "./catalog";
+import { SEVERITIES, type FindingRecord, type ProjectRecord } from "./catalog";
 
 export interface SecurityMetrics {
   total: number;
@@ -13,7 +8,6 @@ export interface SecurityMetrics {
   remediationRate: number;
   bySeverity: Record<string, number>;
   byStatus: Record<string, number>;
-  byDiscipline: Record<string, number>;
   byOwasp: Record<string, number>;
   openCriticalHigh: FindingRecord[];
   postureGrade: "A" | "B" | "C" | "D" | "F";
@@ -29,8 +23,6 @@ export function computeMetrics(
   for (const s of SEVERITIES) bySeverity[s.id] = 0;
 
   const byStatus: Record<string, number> = {};
-  const byDiscipline: Record<string, number> = {};
-  for (const d of DISCIPLINES) byDiscipline[d] = 0;
 
   const byOwasp: Record<string, number> = {};
   let openCount = 0;
@@ -39,9 +31,6 @@ export function computeMetrics(
   for (const f of findings) {
     bySeverity[f.severity] = (bySeverity[f.severity] || 0) + 1;
     byStatus[f.status] = (byStatus[f.status] || 0) + 1;
-    if (f.discipline) {
-      byDiscipline[f.discipline] = (byDiscipline[f.discipline] || 0) + 1;
-    }
 
     const owaspShort = (f.owasp || "Outros").split(" - ")[0];
     byOwasp[owaspShort] = (byOwasp[owaspShort] || 0) + 1;
@@ -83,7 +72,6 @@ export function computeMetrics(
     remediationRate,
     bySeverity,
     byStatus,
-    byDiscipline,
     byOwasp,
     openCriticalHigh,
     postureGrade,
@@ -97,7 +85,9 @@ export function generateExecutiveSummary(
 ): string[] {
   const m = computeMetrics(projects, findings);
   if (m.total === 0) {
-    return "Nenhum achado registrado até o momento. Cadastre um projeto e registre vulnerabilidades para gerar o diagnóstico automático.";
+    return [
+      "Nenhum achado registrado até o momento. Cadastre um projeto e registre vulnerabilidades para gerar o diagnóstico automático.",
+    ];
   }
 
   const critOpen = m.openCriticalHigh.filter(
@@ -153,7 +143,7 @@ export function generateMarkdownReport(
   const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
   const now = new Date().toLocaleString("pt-BR");
 
-  let md = `# Relatório Técnico de Gestão de Vulnerabilidades — VulnCase\n\n`;
+  let md = `# Relatório Técnico de Gestão de Vulnerabilidades\n\n`;
   md += `**Gerado em:** ${now}  \n`;
   md += `**Escopo:** ${filterProjectId === "ALL" ? "Todos os Projetos/Ativos" : filteredProjects[0]?.name || filterProjectId}  \n`;
   md += `**Postura de Segurança:** Conceito **${m.postureGrade}** (${m.postureLabel})\n\n`;
@@ -174,14 +164,9 @@ export function generateMarkdownReport(
     md += `- **${s.label}:** ${m.bySeverity[s.id] || 0}\n`;
   }
 
-  md += `\n### Relação com as Disciplinas do Módulo (ICC330)\n\n`;
-  for (const d of DISCIPLINES) {
-    md += `- **${d}:** ${m.byDiscipline[d] || 0} achado(s)\n`;
-  }
-
   md += `\n## 2. Projetos e Ativos Avaliados\n\n`;
   for (const p of filteredProjects) {
-    md += `- **${p.name}** (${p.type} · Ambiente: ${p.environment} · Criticidade: ${p.criticality}) — Alvo: \`${p.target}\` | Responsável: ${p.owner}\n`;
+    md += `- **${p.name}** (${p.type} · Ambiente: ${p.environment} · Criticidade: ${p.criticality}) · Alvo: \`${p.target}\` | Responsável: ${p.owner}\n`;
   }
 
   md += `\n## 3. Detalhamento dos Achados\n\n`;
@@ -201,7 +186,6 @@ export function generateMarkdownReport(
     md += `### [${f.id}] ${f.title}\n\n`;
     md += `- **Projeto/Ativo:** ${proj ? proj.name : f.projectId}\n`;
     md += `- **Severidade:** ${f.severity} | **Status:** ${f.status} | **Responsável:** ${f.assignee || "Não atribuído"}\n`;
-    md += `- **Disciplina:** ${f.discipline || "—"}\n`;
     md += `- **Classificação:** ${f.owasp || "—"} | ${f.cwe || "—"}${f.cve ? ` | ${f.cve}` : ""}\n`;
     if (f.endpoint) md += `- **Alvo/Endpoint:** \`${f.endpoint}\`\n`;
     md += `\n**Descrição:**\n${f.description}\n\n`;

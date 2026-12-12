@@ -20,11 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  ASSET_TYPES,
-  ENVIRONMENTS,
-  type ProjectRecord,
-} from "@/lib/catalog";
+import { ASSET_TYPES, ENVIRONMENTS, type ProjectRecord } from "@/lib/catalog";
 
 interface ProjectDialogProps {
   open: boolean;
@@ -32,7 +28,7 @@ interface ProjectDialogProps {
   editing: ProjectRecord | null;
   onSave: (
     data: Omit<ProjectRecord, "id" | "createdAt" | "updatedAt">,
-    editingId?: string
+    editingId?: string,
   ) => Promise<void>;
 }
 
@@ -78,7 +74,7 @@ export function ProjectDialog({
           target: target.trim(),
           description: description.trim(),
         },
-        editing?.id
+        editing?.id,
       );
       onOpenChange(false);
     } finally {
@@ -94,11 +90,12 @@ export function ProjectDialog({
             {editing ? "Editar projeto ou ativo" : "Novo projeto ou ativo"}
           </DialogTitle>
           <DialogDescription>
-            Cadastre a aplicação, API, aplicativo móvel ou segmento de rede avaliado.
+            Cadastre a aplicação, API, aplicativo móvel ou segmento de rede
+            avaliado.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="grid gap-4 py-2">
+        <form onSubmit={handleSubmit} className="grid gap-4 pt-2">
           <div className="grid gap-2">
             <Label htmlFor="proj-name">Nome *</Label>
             <Input
@@ -173,7 +170,9 @@ export function ProjectDialog({
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="proj-target">URL, IP ou identificador do alvo *</Label>
+            <Label htmlFor="proj-target">
+              URL, IP ou identificador do alvo *
+            </Label>
             <Input
               id="proj-target"
               required
