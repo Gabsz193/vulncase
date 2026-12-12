@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import {
   BookOpen,
-  Database,
   Download,
   FileText,
   FolderKanban,
@@ -12,6 +11,7 @@ import {
   RotateCcw,
   Shield,
   ShieldAlert,
+  Timer,
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -28,6 +28,7 @@ import { OwaspTab } from "./owasp-tab";
 import { ProjectDialog } from "./project-dialog";
 import { ProjectsTab } from "./projects-tab";
 import { ReportsTab } from "./reports-tab";
+import { Tooltip, TooltipTrigger, TooltipContent } from "./ui/tooltip";
 
 interface VulnCaseAppProps {
   initialProjects: ProjectRecord[];
@@ -280,13 +281,27 @@ export function VulnCaseApp({
                   VulnCase
                 </span>
                 {(storageMode !== "postgres" && (
-                  <Badge
-                    variant="secondary"
-                    className="hidden gap-1 text-[11px] md:inline-flex"
-                  >
-                    <Database className="h-3 w-3" />
-                    Demo
-                  </Badge>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Badge
+                        variant="secondary"
+                        className="hidden gap-1 text-[11px] md:inline-flex"
+                      >
+                        <Timer className="h-3 w-3" />
+                        Demo
+                      </Badge>
+                    </TooltipTrigger>
+                    <TooltipContent className="flex flex-col">
+                      <p>
+                        O armazenamento de achados e projetos é{" "}
+                        <b>temporário</b> e não persistirá entre sessões.
+                      </p>
+                      <p>
+                        Para uso contínuo, execute o VulnCase localmente, com um
+                        banco de dados PostgreSQL.
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
                 )) ||
                   undefined}
               </div>
